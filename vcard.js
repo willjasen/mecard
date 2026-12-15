@@ -58,7 +58,7 @@ export function buildVCard(config) {
 
   // Grouped URLs carry a label; iOS shows it, other apps fall back to "URL"
   const labelled = config.links.map((l) => [l.label, l.url]);
-  if (config.url !== config.website) labelled.unshift(["Digital card", config.url]);
+  if (config.url !== config.website) labelled.unshift(["https://me.nerdhirn.tech", config.url]);
   labelled.forEach(([label, url], i) => {
     lines.push(`item${i + 1}.URL:${url}`, `item${i + 1}.X-ABLabel:${escText(label)}`);
   });

@@ -123,7 +123,7 @@ test("the example's vCard parses, with every field intact", async () => {
     .getAllProperties("url")
     .filter((p) => p.getParameter("group"))
     .map((p) => [labels[p.getParameter("group")], p.getFirstValue()]);
-  assert.deepEqual(labelled[0], ["Digital card", "https://username.github.io/mecard"]);
+  assert.deepEqual(labelled[0], ["https://me.nerdhirn.tech", "https://username.github.io/mecard"]);
   assert.ok(labelled.some(([label, url]) => label === "Google Scholar" && url.includes("scholar.google")));
 });
 
@@ -216,7 +216,7 @@ test("vCard text is escaped and folded on character boundaries", () => {
   assert.equal(card.getFirstPropertyValue("title").replaceAll("\\;", ";"), config.title);
   assert.equal(card.getFirstPropertyValue("note"), config.tagline);
   assert.equal(card.getFirstPropertyValue("org")[0], config.organization);
-  assert.equal(card.getFirstPropertyValue("x-ablabel"), "Digital card");
+  assert.equal(card.getFirstPropertyValue("x-ablabel"), "https://me.nerdhirn.tech");
   // ical.js treats X- properties as opaque, so their escapes are still in place
   const label = card.getAllProperties("x-ablabel")[1].getFirstValue().replace(/\\([\\,;])/g, "$1");
   assert.equal(label, config.links[0].label);
