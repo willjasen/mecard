@@ -150,7 +150,7 @@ test("QR codes contain the website and the current photo-free vCard", async () =
   assert.ok(changed.html.includes(changedQr), "contact QR should use the rebuilt config");
 });
 
-test("QR selection updates the preview and full-screen view", () => {
+test("QR selection updates the preview and overlay", async () => {
   const listeners = new Map();
   const choice = (name) => ({
     dataset: { qrSelect: name },
@@ -161,22 +161,36 @@ test("QR selection updates the preview and full-screen view", () => {
   const codes = ["website", "contact", "website", "contact", "website", "contact"].map((name) => ({
     dataset: { qrCode: name }, hidden: name === "contact",
   }));
-  const button = { addEventListener() {} };
-  const dialog = { showModal() {}, addEventListener() {} };
+  const button = { addEventListener(event, fn) { listeners.set("open", fn); } };
+  const dialog = {
+    open: false,
+    showModal() { this.open = true; },
+    close() { this.open = false; listeners.get("close")(); },
+    addEventListener(event, fn) { listeners.set(event, fn); },
+  };
+  let released = false;
   const document = {
     querySelector(selector) {
-      return { ".qr-container": button, ".qr-full": dialog, 'meta[name="theme-color"]': { content: "#000" } }[selector];
+      return { ".qr-container": button, ".qr-full": dialog }[selector];
     },
     querySelectorAll(selector) {
       return selector === "[data-qr-select]" ? choices : codes;
     },
   };
   const source = readFileSync(join(ROOT, "card.js"), "utf-8");
-  const section = source.split("// ── QR selection and full-screen view ──")[1].split("// ── Share ──")[0];
-  runInNewContext(section, { document });
+  const section = source.split("// ── QR selection and overlay ──")[1].split("// ── Share ──")[0];
+  runInNewContext(section, {
+    document,
+    navigator: { wakeLock: { async request() { return { release() { released = true; } }; } } },
+  });
   listeners.get("contact")();
   assert.deepEqual(choices.map((item) => item["aria-pressed"]), ["false", "true"]);
   assert.deepEqual(codes.map((item) => item.hidden), [true, false, true, false, true, false]);
+  await listeners.get("open")();
+  assert.equal(dialog.open, true);
+  listeners.get("click")();
+  assert.equal(dialog.open, false);
+  assert.equal(released, true);
   listeners.get("website")();
   assert.deepEqual(codes.map((item) => item.hidden), [false, true, false, true, false, true]);
 });

@@ -341,8 +341,8 @@ function buildQrSection() {
   if (!opts.qr && !opts.saveContact && !opts.share) return "";
   const parts = [];
   if (opts.qr) {
-    // Opens the full-screen copy in .qr-full
-    parts.push(`        <button type="button" class="qr-container" aria-label="Show the QR code full screen" title="Tap to enlarge"><span data-qr-code="website">${qrCodes.website}</span><span data-qr-code="contact" hidden>${qrCodes.contact}</span></button>
+    // Opens the overlay copy in .qr-full
+    parts.push(`        <button type="button" class="qr-container" aria-label="Show enlarged QR code" aria-haspopup="dialog" title="Tap to enlarge"><span data-qr-code="website">${qrCodes.website}</span><span data-qr-code="contact" hidden>${qrCodes.contact}</span></button>
         <div class="qr-switch" role="group" aria-label="QR code type">
           <button type="button" data-qr-select="website" aria-pressed="true">Website</button>
           <button type="button" data-qr-select="contact" aria-pressed="false">Contact</button>
@@ -369,8 +369,7 @@ function buildQrSection() {
   return `      <div class="qr-section">\n${parts.join("\n")}\n      </div>`;
 }
 
-// The QR code again, dark on white and as large as the screen allows,
-// for showing someone across a table: easier for any camera to read
+// An enlarged black-on-white copy for scanning, without hiding the card
 function buildQrDialog() {
   if (!opts.qr) return "";
   return `  <dialog class="qr-full" aria-label="QR code for ${escHtml(config.name)}">
