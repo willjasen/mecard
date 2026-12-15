@@ -280,7 +280,7 @@ backgrounds: [spectrum, wave]
   has("links[2] (Nowhere) has no url");
   has("did you mean waves?");
   has("lang should be a language tag");
-  has("url has no https://");
+  has("deployedUrl has no https://");
 
   assert.equal(config.deployedUrl, "https://example.org/card");
   assert.equal(config.theme.accent, "#aabbcc");
