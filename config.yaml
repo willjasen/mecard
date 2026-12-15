@@ -53,7 +53,7 @@ links:
 # ── Card URL ──────────────────────────────────
 #  Where the card is hosted. The QR code encodes
 #  this, so it must match your Pages URL.
-url: https://me.nerdhirn.tech
+url: https://willjasen.github.io/mecard
 
 # ── Theme ─────────────────────────────────────
 #  Three background bands, top-left to
