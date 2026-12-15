@@ -28,7 +28,7 @@ jobs:
 
   deploy:
     needs: test
-    if: github.event_name != 'pull_request'
+    if: github.event_name != 'pull_request' && github.event.repository.fork == false
     runs-on: ubuntu-latest
     permissions:
       contents: read
