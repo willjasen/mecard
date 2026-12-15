@@ -28,6 +28,7 @@ The build checks the config as it reads it and prints a warning for anything it 
 ## Deploy to GitHub Pages
 
 The included workflow builds and publishes on every push to `main` — you don't need to run npm locally after the first setup.
+It skips deployment in forks by default, except for `willjasen/mecard`; other forks must opt in by changing the deploy job's condition.
 
 1. Push the repo to GitHub
 2. **Settings → Pages → Source** → choose **GitHub Actions**
@@ -160,7 +161,7 @@ The QR code encodes the card's URL rather than the contact data itself, so it st
 
 **PWA**: with `pwa: true` the build also emits `manifest.webmanifest`, `sw.js`, and icons, so the card can be added to your home screen and opens full-screen and offline. Turn it off if you'd rather have `index.html` be the only output — the page itself is self-contained either way. The plain icon is your photo (or an SVG of your initials). Android gets a "maskable" one as well: the card's bands with your photo in the middle, drawn so the launcher can crop it to any shape instead of shrinking it onto a white disc.
 
-The build writes to `dist/`, which is gitignored; the workflow publishes that directory. It runs `npm test` first, and runs it on pull requests too, without deploying them.
+The build writes to `dist/`, which is gitignored; the workflow runs `npm test` first and publishes that directory on pushes to `main`.
 
 ## Changing the card itself
 
