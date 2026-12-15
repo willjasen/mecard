@@ -1,0 +1,13 @@
+name: Ada Lovelace
+title: Research Fellow
+email: ada@example.edu
+photo: ../../photo.jpg
+deployedUrl: https://example.org/card
+links:
+  - label: GitHub
+    url: https://github.com/example
+    icon: github
+backgrounds:
+  - spectrum
+  - waves
+  - paul
