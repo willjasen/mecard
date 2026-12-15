@@ -25,16 +25,16 @@ Both `dev` and `build` take `--config <file>` and `--out <dir>`, so one checkout
 
 The build checks the config as it reads it and prints a warning for anything it has to work around: a misspelt key (with a suggestion), a colour that isn't a hex value, a link without a `url`, an unknown icon. Add `--strict` to make warnings fail the build.
 
-## Deploy to GitHub Pages
+## Deploy
 
 The included workflow builds and publishes on every push to `main` — you don't need to run npm locally after the first setup.
-It skips deployment in forks by default, except for `willjasen/mecard`; other forks must opt in by changing the deploy job's condition.
+It publishes to GitHub Pages; configure a custom domain in Pages if you want to use an address other than the default Pages domain. The workflow skips deployment in forks by default, except for `willjasen/mecard`; other forks must opt in by changing the deploy job's condition.
 
 1. Push the repo to GitHub
 2. **Settings → Pages → Source** → choose **GitHub Actions**
-3. The card goes live at `https://<you>.github.io/<repo>`
+3. Configure the domain where visitors should open the card
 
-Set `url:` in `config.yaml` to that address. The QR code encodes it, so if they don't match the code will point at the wrong place.
+Set `deployedUrl:` in `config.yaml` to the public address. This is the source for the website QR code, its full-screen URL, the share action, canonical/social metadata, sitemap and the card URL in the contact file. The previous top-level `url:` key remains supported for existing configurations.
 
 ## Configuration
 
@@ -52,7 +52,7 @@ Set `url:` in `config.yaml` to that address. The QR code encodes it, so if they 
 | `phone` | Shown as text, tap to call |
 | `website` | Shown as text, opens in a new tab |
 | `photo` | Local path or URL (a URL is downloaded at build time). Omit to show initials instead |
-| `url` | Required. Where the card is hosted — encoded into the QR code |
+| `deployedUrl` | Required. Public address where the card is deployed; used by the QR code and generated links. Legacy `url` is also accepted |
 
 Any of `email`, `phone`, `website`, and `photo` can be left out.
 
@@ -153,7 +153,7 @@ All default to the values above. Animation is disabled automatically for visitor
 
 Switch between the **Website** QR code, which opens the card, and the **Contact** QR code, which contains the vCard information without the photo. The contact code is denser and is regenerated from the config on every build; an older copy won't reflect later changes. Tap either code to open an enlarged black-on-white copy in a temporary pop-up, with the card still visible behind it. Tap to dismiss or press Escape; the screen stays awake until you close it. Contact import support depends on the scanning app.
 
-**Save Contact** downloads a vCard 3.0 `.vcf` with the photo embedded, which imports cleanly on iOS and Android. (The page holds the vCard without the photo and adds it from the `<img>` when it's saved, so the image isn't carried twice.) The tagline goes in as a note, and the card's URL and each link go in labelled ("Google Scholar", "CV"), which iOS shows; other apps list them as plain URLs.
+**Save Contact** downloads a vCard 3.0 `.vcf` with the photo embedded, which imports cleanly on iOS and Android. (The page holds the vCard without the photo and adds it from the `<img>` when it's saved, so the image isn't carried twice.) The tagline goes in as a note, and the deployed card URL and each link go in labelled ("Digital card", "Google Scholar", "CV"), which iOS shows; other apps list them as plain URLs.
 
 **Search engines** get a descriptive page title and summary, a canonical URL, Open Graph/Twitter preview metadata, and a schema.org `Person` with your title, organization and contact details. Profile links (Scholar, ORCID, GitHub and so on, but not files like a CV) are listed as `sameAs`. Every build also writes `sitemap.xml` for the card URL. After deploying a public card, add its URL as a property in [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`; discovery and indexing can take time and aren't guaranteed.
 

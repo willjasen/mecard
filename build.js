@@ -174,7 +174,7 @@ const initials = config.name
 
 // The card's address as a directory, for naming files published beside it
 const cardBase = (() => {
-  const u = new URL(config.url);
+  const u = new URL(config.deployedUrl);
   if (!/\.[^/]*$/.test(u.pathname)) u.pathname = u.pathname.replace(/\/?$/, "/");
   return u.href;
 })();
@@ -200,7 +200,7 @@ async function makeQr(data, label) {
   }
 }
 const qrCodes = opts.qr ? {
-  website: await makeQr(config.url, "website"),
+  website: await makeQr(config.deployedUrl, "website"),
   contact: await makeQr(vcard, "contact"),
 } : null;
 
@@ -213,7 +213,7 @@ function buildPerson() {
   const sameAs = config.links
     .filter((l) => !NOT_PROFILES.has(l.iconName) && !/\.pdf($|[?#])/i.test(l.url))
     .map((l) => l.url);
-  if (config.website && config.website !== config.url) sameAs.unshift(config.url);
+  if (config.website && config.website !== config.deployedUrl) sameAs.unshift(config.deployedUrl);
   const org = config.organization && {
     "@type": "Organization",
     name: config.organization,
@@ -376,7 +376,7 @@ function buildQrDialog() {
     <button type="button" class="qr-full-close" aria-label="Close">&times;</button>
     <div class="qr-full-code"><span data-qr-code="website">${qrCodes.website}</span><span data-qr-code="contact" hidden>${qrCodes.contact}</span></div>
     <p class="qr-full-name">${escHtml(config.name)}</p>
-    <p class="qr-full-url" data-qr-code="website">${escHtml(config.url.replace(/^https?:\/\//, ""))}</p>
+    <p class="qr-full-url" data-qr-code="website">${escHtml(config.deployedUrl.replace(/^https?:\/\//, ""))}</p>
     <p class="qr-full-url" data-qr-code="contact" hidden>Contact information</p>
   </dialog>`;
 }
@@ -611,7 +611,7 @@ for (const name of OUTPUTS) {
 
 console.log(`✓ Built ${OUT}/ for ${config.name}`);
 console.log(`  Files: ${written.join(", ")}`);
-console.log(`  QR encodes: ${config.url}`);
+console.log(`  QR encodes: ${config.deployedUrl}`);
 console.log(
   `  Backgrounds: ${backgrounds.join(", ")}  Animate waves: ${opts.animateWaves ? "on" : "off"}  Glint: ${opts.glint ? "on" : "off"}` +
     `  Share: ${opts.share ? "on" : "off"}  PWA: ${opts.pwa ? "on" : "off"}`

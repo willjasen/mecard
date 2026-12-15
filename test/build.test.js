@@ -70,8 +70,9 @@ test("search metadata describes the person and points to the canonical card", as
   const { html } = await build("config.example.yaml");
   assert.match(html, /<title>Ada Lovelace — Research Fellow — Example University<\/title>/);
   assert.match(html, /<meta name="description" content="Analytical Engines — Research Fellow — Example University">/);
-  assert.match(html, /<link rel="canonical" href="https:\/\/username\.github\.io\/mecard\/">/);
-  assert.match(html, /<meta property="og:image" content="https:\/\/username\.github\.io\/mecard\/icon\.jpg">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/example\.org\/card\/">/);
+  assert.match(html, /<meta property="og:url" content="https:\/\/example\.org\/card\/">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/example\.org\/card\/icon\.jpg">/);
   assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
 });
 
@@ -123,7 +124,7 @@ test("the example's vCard parses, with every field intact", async () => {
     .getAllProperties("url")
     .filter((p) => p.getParameter("group"))
     .map((p) => [labels[p.getParameter("group")], p.getFirstValue()]);
-  assert.deepEqual(labelled[0], ["https://me.nerdhirn.tech", "https://username.github.io/mecard"]);
+  assert.deepEqual(labelled[0], ["Digital card", "https://example.org/card"]);
   assert.ok(labelled.some(([label, url]) => label === "Google Scholar" && url.includes("scholar.google")));
 });
 
@@ -136,11 +137,12 @@ test("QR codes contain the website and the current photo-free vCard", async () =
     errorCorrectionLevel: "M",
   };
   const config = loadConfig(join(ROOT, "config.example.yaml"));
-  const websiteQr = (await QRCode.toString(config.url, options)).trim();
+  const websiteQr = (await QRCode.toString(config.deployedUrl, options)).trim();
   const contactQr = (await QRCode.toString(buildVCard(config), options)).trim();
   assert.doesNotMatch(buildVCard(config), /PHOTO/);
   assert.equal(html.split(websiteQr).length - 1, 2);
   assert.equal(html.split(contactQr).length - 1, 2);
+  assert.match(html, /<p class="qr-full-url" data-qr-code="website">example\.org\/card<\/p>/);
   assert.match(html, /data-qr-select="website" aria-pressed="true"/);
   assert.match(html, /data-qr-select="contact" aria-pressed="false"/);
 
@@ -230,7 +232,7 @@ test("vCard text is escaped and folded on character boundaries", () => {
   assert.equal(card.getFirstPropertyValue("title").replaceAll("\\;", ";"), config.title);
   assert.equal(card.getFirstPropertyValue("note"), config.tagline);
   assert.equal(card.getFirstPropertyValue("org")[0], config.organization);
-  assert.equal(card.getFirstPropertyValue("x-ablabel"), "https://me.nerdhirn.tech");
+  assert.equal(card.getFirstPropertyValue("x-ablabel"), "Digital card");
   // ical.js treats X- properties as opaque, so their escapes are still in place
   const label = card.getAllProperties("x-ablabel")[1].getFirstValue().replace(/\\([\\,;])/g, "$1");
   assert.equal(label, config.links[0].label);
@@ -280,7 +282,7 @@ backgrounds: [spectrum, wave]
   has("lang should be a language tag");
   has("url has no https://");
 
-  assert.equal(config.url, "https://example.org/card");
+  assert.equal(config.deployedUrl, "https://example.org/card");
   assert.equal(config.theme.accent, "#aabbcc");
   assert.equal(config.lang, "en");
   assert.equal(config.links.length, 1);
@@ -297,7 +299,7 @@ test("--strict refuses to build with warnings", async () => {
 test("a missing required key stops the build", async () => {
   const { code, stderr } = await build("name: Ada\n");
   assert.equal(code, 1);
-  assert.match(stderr, /missing required key: url/);
+  assert.match(stderr, /missing required key: deployedUrl/);
 });
 
 test("the now line shows until its date, then drops out", async () => {
@@ -319,7 +321,7 @@ test("schema.org Person lists profiles, not files", async () => {
   assert.equal(person.name, "Ada Lovelace");
   assert.equal(person.jobTitle, "Research Fellow");
   assert.equal(person.worksFor.name, "Example University");
-  assert.equal(person.image, "https://username.github.io/mecard/icon.jpg");
+  assert.equal(person.image, "https://example.org/card/icon.jpg");
   assert.ok(person.sameAs.some((u) => u.includes("orcid.org")));
   assert.ok(!person.sameAs.some((u) => u.endsWith(".pdf")), "the CV is a file, not a profile");
 });

@@ -2,7 +2,7 @@
 //  Config: read the YAML, check it, and fill in defaults
 // ─────────────────────────────────────────────────────────────
 //  Problems that still leave a usable card are reported through
-//  `warn` and repaired or skipped; only a missing name or url, or
+//  `warn` and repaired or skipped; only a missing name or deployedUrl, or
 //  YAML that won't parse, throws. Relative paths (photo, custom
 //  icons) are resolved against the config file's own directory.
 // ─────────────────────────────────────────────────────────────
@@ -40,8 +40,8 @@ export const BG_NAMES = Object.keys(BACKGROUNDS);
 // Options that were renamed; the old names still work, with a warning
 const RENAMED = { waves: "animateWaves" };
 
-const TEXT_KEYS = ["name", "title", "tagline", "organization", "department", "email", "phone", "website", "photo", "url", "lang"];
-const KEYS = [...TEXT_KEYS, "links", "theme", "backgrounds", "options", "now", "nameParts"];
+const TEXT_KEYS = ["name", "title", "tagline", "organization", "department", "email", "phone", "website", "photo", "deployedUrl", "lang"];
+const KEYS = [...TEXT_KEYS, "url", "links", "theme", "backgrounds", "options", "now", "nameParts"];
 const LINK_KEYS = ["label", "url", "icon"];
 const NOW_KEYS = ["text", "until", "url"];
 const NAME_KEYS = ["given", "middle", "family", "prefix", "suffix"];
@@ -62,14 +62,19 @@ export function loadConfig(file, warn = () => {}) {
   const base = dirname(resolve(file));
   checkKeys(raw, KEYS, "", warn);
 
+  if (raw.deployedUrl != null && raw.url != null) {
+    warn("both deployedUrl and url are set — using deployedUrl");
+  }
   const config = { baseDir: base };
-  for (const key of TEXT_KEYS) config[key] = text(raw[key], key, warn);
-  for (const key of ["name", "url"]) {
+  for (const key of TEXT_KEYS) {
+    config[key] = text(key === "deployedUrl" ? raw.deployedUrl ?? raw.url : raw[key], key, warn);
+  }
+  for (const key of ["name", "deployedUrl"]) {
     if (!config[key]) throw new Error(`${file} is missing required key: ${key}`);
   }
 
-  config.url = webUrl(config.url, "url", warn);
-  if (!URL.canParse(config.url)) throw new Error(`url isn't a web address: ${config.url}`);
+  config.deployedUrl = webUrl(config.deployedUrl, "deployedUrl", warn);
+  if (!URL.canParse(config.deployedUrl)) throw new Error(`deployedUrl isn't a web address: ${config.deployedUrl}`);
   if (config.website) config.website = webUrl(config.website, "website", warn);
   if (config.email && !/^[^@\s]+@[^@\s]+$/.test(config.email)) {
     warn(`email doesn't look like an address: ${config.email}`);
