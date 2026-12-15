@@ -37,6 +37,9 @@ links:
   - label: LinkedIn
     url: https://www.linkedin.com/in/willjasen/
     icon: linkedin
+  - label: Book a meeting
+    url: https://cal.com/brandonb.tech/30min
+    icon: calendar
 
 # ── Deployed URL ──────────────────────────────
 #  Public address where the card is deployed.
