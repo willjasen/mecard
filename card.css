@@ -580,16 +580,16 @@ body {
     0 4px 10px rgba(0, 0, 0, 0.3);
 }
 
-/* ── Full-screen QR ────────────────── */
+/* ── QR overlay ────────────────────── */
 .qr-full {
-  width: 100%;
-  height: 100%;
-  max-width: none;
-  max-height: none;
-  margin: 0;
-  padding: max(1.5rem, env(safe-area-inset-top)) 1.5rem max(1.5rem, env(safe-area-inset-bottom));
+  width: min(320px, calc(100vw - 3rem));
+  max-height: calc(100dvh - 3rem);
+  margin: auto;
+  padding: 3.5rem 1.25rem 1.25rem;
   border: 0;
+  border-radius: 20px;
   background: #fff;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
   color: #16161a;
   font-family: inherit;
   text-align: center;
@@ -605,10 +605,11 @@ body {
   animation: fadeIn 0.25s ease;
 }
 
-.qr-full::backdrop { background: #fff; }
+.qr-full::backdrop { background: rgba(0, 0, 0, 0.25); }
 
 .qr-full-code {
-  width: min(84vw, 62vh, 560px);
+  width: min(100%, max(100px, calc(100dvh - 13rem)));
+  flex-shrink: 0;
   aspect-ratio: 1;
   margin-bottom: 1.2rem;
 }
@@ -634,12 +635,13 @@ body {
 .qr-full-url {
   font-size: 0.95rem;
   color: #5c5c66;
+  overflow-wrap: anywhere;
 }
 
 .qr-full-close {
   position: absolute;
-  top: max(1rem, env(safe-area-inset-top));
-  right: max(1rem, env(safe-area-inset-right));
+  top: 0.5rem;
+  right: 0.5rem;
   width: 44px;
   height: 44px;
   border: 0;

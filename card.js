@@ -148,7 +148,7 @@ document.querySelectorAll('.now[data-until]').forEach((el) => {
   }, { once: true });
 })();
 
-// ── QR selection and full-screen view ──
+// ── QR selection and overlay ──
 // The screen stays awake while someone lines up their camera
 (() => {
   const button = document.querySelector('.qr-container'), dialog = document.querySelector('.qr-full');
@@ -161,11 +161,9 @@ document.querySelectorAll('.now[data-until]').forEach((el) => {
     codes.forEach((item) => { item.hidden = item.dataset.qrCode !== selected; });
   }));
   if (!dialog.showModal) return;
-  const meta = document.querySelector('meta[name="theme-color"]'), color = meta.content;
   let lock = null;
   button.addEventListener('click', async () => {
     dialog.showModal();
-    meta.content = '#ffffff';
     try {
       lock = await navigator.wakeLock?.request('screen');
       if (!dialog.open) lock?.release();
@@ -174,7 +172,6 @@ document.querySelectorAll('.now[data-until]').forEach((el) => {
   // Anywhere closes it, the × included
   dialog.addEventListener('click', () => dialog.close());
   dialog.addEventListener('close', () => {
-    meta.content = color;
     lock?.release();
     lock = null;
   });
