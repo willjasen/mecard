@@ -154,7 +154,7 @@ The QR code encodes the card's URL rather than the contact data itself, so it st
 
 **Save Contact** downloads a vCard 3.0 `.vcf` with the photo embedded, which imports cleanly on iOS and Android. (The page holds the vCard without the photo and adds it from the `<img>` when it's saved, so the image isn't carried twice.) The tagline goes in as a note, and the card's URL and each link go in labelled ("Google Scholar", "CV"), which iOS shows; other apps list them as plain URLs.
 
-**Search engines** get a schema.org `Person` with your title, organization and contact details, and the links that are profiles (Scholar, ORCID, GitHub and so on, but not files like a CV) listed as `sameAs`.
+**Search engines** get a descriptive page title and summary, a canonical URL, Open Graph/Twitter preview metadata, and a schema.org `Person` with your title, organization and contact details. Profile links (Scholar, ORCID, GitHub and so on, but not files like a CV) are listed as `sameAs`. Every build also writes `sitemap.xml` for the card URL. After deploying a public card, add its URL as a property in [Google Search Console](https://search.google.com/search-console) and submit `/sitemap.xml`; discovery and indexing can take time and aren't guaranteed.
 
 **Share** uses the Web Share API to hand the card's URL to the system share sheet. The button stays hidden on platforms without it, so nothing appears broken on older desktop browsers.
 

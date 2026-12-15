@@ -57,11 +57,28 @@ url: https://example.org/card
 test("the example config builds cleanly under --strict", async () => {
   const { code, stderr, out } = await build("config.example.yaml", "--strict");
   assert.equal(code, 0, stderr);
-  for (const file of ["index.html", "icon.jpg", "icon-maskable-192.png", "icon-maskable-512.png", "manifest.webmanifest", "sw.js"]) {
+  for (const file of ["index.html", "sitemap.xml", "icon.jpg", "icon-maskable-192.png", "icon-maskable-512.png", "manifest.webmanifest", "sw.js"]) {
     assert.ok(existsSync(join(out, file)), `${file} missing`);
   }
   // With a photo, the photo is the icon; the SVG is only for initials
   assert.ok(!existsSync(join(out, "icon.svg")));
+});
+
+test("search metadata describes the person and points to the canonical card", async () => {
+  const { html } = await build("config.example.yaml");
+  assert.match(html, /<title>Ada Lovelace — Research Fellow — Example University<\/title>/);
+  assert.match(html, /<meta name="description" content="Analytical Engines — Research Fellow — Example University">/);
+  assert.match(html, /<link rel="canonical" href="https:\/\/username\.github\.io\/mecard\/">/);
+  assert.match(html, /<meta property="og:image" content="https:\/\/username\.github\.io\/mecard\/icon\.jpg">/);
+  assert.match(html, /<meta name="twitter:card" content="summary_large_image">/);
+});
+
+test("sitemap uses the canonical URL and escapes XML characters", async () => {
+  const { out } = await build(`${BASIC}url: https://example.org/card?x=1&y=2\n`);
+  assert.equal(
+    readFileSync(join(out, "sitemap.xml"), "utf-8"),
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>https://example.org/card/?x=1&amp;y=2</loc>\n  </url>\n</urlset>\n`
+  );
 });
 
 test("Android gets maskable PNG icons at their stated sizes", async () => {

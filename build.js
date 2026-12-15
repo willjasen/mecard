@@ -64,8 +64,10 @@ const themeCss = `:root {
 const read = (name) => readFileSync(join(import.meta.dirname, name), "utf-8").trimEnd();
 const indent = (text, n) => text.replace(/^(?=.)/gm, " ".repeat(n));
 
-// One line about the person, for search results, link previews and shares
+// Identity text for search results, link previews and shares
 const summary = [config.title, config.organization].filter(Boolean).join(" — ");
+const pageTitle = [config.name, summary].filter(Boolean).join(" — ");
+const description = [config.tagline, summary].filter(Boolean).join(" — ") || config.name;
 
 // ── Photo ────────────────────────────────────────────────────
 const IMAGE_TYPES = {
@@ -83,6 +85,16 @@ function imageType(buf) {
   if (buf.toString("latin1", 0, 4) === "GIF8") return "gif";
   if (buf.toString("latin1", 0, 4) === "RIFF" && buf.toString("latin1", 8, 12) === "WEBP") return "webp";
   return null;
+}
+
+function buildSitemap() {
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${escXml(cardBase)}</loc>
+  </url>
+</urlset>
+`;
 }
 
 // Reads intrinsic dimensions straight from the file header so the PWA
@@ -206,7 +218,7 @@ function buildPerson() {
     worksFor: org || undefined,
     email: config.email ? `mailto:${config.email}` : undefined,
     telephone: config.phone || undefined,
-    url: config.website || config.url,
+    url: config.website || cardBase,
     image: opts.pwa && photo ? new URL(photo.name, cardBase).href : undefined,
     sameAs: sameAs.length ? sameAs : undefined,
   };
@@ -219,6 +231,10 @@ function escHtml(s) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function escXml(s) {
+  return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
 
 // JSON inside <script> must not contain "</script>", so escape every "<"
@@ -377,13 +393,18 @@ const html = `<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>${escHtml(config.name)}</title>
-  <meta name="description" content="${escHtml(summary)}">
+  <title>${escHtml(pageTitle)}</title>
+  <meta name="description" content="${escHtml(description)}">
+  <link rel="canonical" href="${escHtml(cardBase)}">
   <meta name="theme-color" content="${theme.page}">
-  <meta property="og:title" content="${escHtml(config.name)}">
-  <meta property="og:description" content="${escHtml(summary)}">
-  <meta property="og:url" content="${escHtml(config.url)}">
+  <meta property="og:title" content="${escHtml(pageTitle)}">
+  <meta property="og:description" content="${escHtml(description)}">
+  <meta property="og:url" content="${escHtml(cardBase)}">
   <meta property="og:type" content="profile">
+  <meta name="twitter:card" content="${opts.pwa && photo ? "summary_large_image" : "summary"}">
+  <meta name="twitter:title" content="${escHtml(pageTitle)}">
+  <meta name="twitter:description" content="${escHtml(description)}">
+${opts.pwa && photo ? `  <meta property="og:image" content="${escHtml(new URL(photo.name, cardBase).href)}">\n  <meta name="twitter:image" content="${escHtml(new URL(photo.name, cardBase).href)}">\n` : ""}
   <script type="application/ld+json">
 ${scriptJson(buildPerson(), 2)}
   </script>
@@ -489,7 +510,7 @@ function buildManifest() {
     {
       name: config.name,
       short_name: config.name.split(/\s+/)[0],
-      description: summary,
+      description,
       lang: config.lang,
       start_url: ".",
       scope: ".",
@@ -551,6 +572,7 @@ function emit(name, data) {
 }
 
 emit("index.html", html);
+emit("sitemap.xml", buildSitemap());
 
 if (opts.pwa) {
   emit(appIcon.name, photo ? photo.data : buildInitialsSvg());
@@ -565,7 +587,7 @@ if (opts.pwa) {
 // Remove what an earlier build wrote and this one didn't. Only names a
 // build can produce are touched, so --out can point anywhere safely.
 const OUTPUTS = [
-  "index.html", "icon.svg", "manifest.webmanifest", "sw.js",
+  "index.html", "sitemap.xml", "icon.svg", "manifest.webmanifest", "sw.js",
   ...Object.values(IMAGE_TYPES).map((t) => `icon.${t.ext}`),
   ...MASKABLE.map((m) => m.name),
 ];
