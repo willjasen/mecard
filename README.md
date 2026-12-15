@@ -151,7 +151,7 @@ All default to the values above. Animation is disabled automatically for visitor
 
 ## Notes
 
-The QR code encodes the card's URL rather than the contact data itself, so it stays sparse enough to scan quickly and you can change your details without the code going stale. Tap it to fill the screen with a black-on-white copy, which any camera reads easily; the screen stays awake until you close it.
+Switch between the **Website** QR code, which opens the card, and the **Contact** QR code, which contains the vCard information without the photo. The contact code is denser and is regenerated from the config on every build; an older copy won't reflect later changes. Tap either code to fill the screen with a black-on-white copy for easier scanning; the screen stays awake until you close it. Contact import support depends on the scanning app.
 
 **Save Contact** downloads a vCard 3.0 `.vcf` with the photo embedded, which imports cleanly on iOS and Android. (The page holds the vCard without the photo and adds it from the `<img>` when it's saved, so the image isn't carried twice.) The tagline goes in as a note, and the card's URL and each link go in labelled ("Google Scholar", "CV"), which iOS shows; other apps list them as plain URLs.
 

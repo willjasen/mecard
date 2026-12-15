@@ -179,20 +179,30 @@ const cardBase = (() => {
   return u.href;
 })();
 
-// ── QR code (light modules for dark background) ──────────────
-const qrSvg = await QRCode.toString(config.url, {
-  type: "svg",
-  margin: 0,
-  color: { dark: "#ffffffdd", light: "#00000000" },
-  errorCorrectionLevel: "M",
-});
-
 // ── vCard ────────────────────────────────────────────────────
 // Without the photo: card.js adds it from the <img> when it's saved
 const vcard = buildVCard(config);
 const vcardDataUri = `data:text/vcard;charset=utf-8;base64,${Buffer.from(vcard).toString("base64")}`;
 // Characters that some file systems refuse become underscores
 const vcardFilename = config.name.replace(/[\s\\/:*?"<>|]+/g, "_") + ".vcf";
+
+// ── QR codes (light modules for dark background) ─────────────
+async function makeQr(data, label) {
+  try {
+    return await QRCode.toString(data, {
+      type: "svg",
+      margin: 0,
+      color: { dark: "#ffffffdd", light: "#00000000" },
+      errorCorrectionLevel: "M",
+    });
+  } catch (err) {
+    throw new Error(`Could not generate the ${label} QR code: ${err.message}`, { cause: err });
+  }
+}
+const qrCodes = opts.qr ? {
+  website: await makeQr(config.url, "website"),
+  contact: await makeQr(vcard, "contact"),
+} : null;
 
 // ── Structured data ──────────────────────────────────────────
 // A schema.org Person, so search engines can connect the card to the
@@ -332,7 +342,11 @@ function buildQrSection() {
   const parts = [];
   if (opts.qr) {
     // Opens the full-screen copy in .qr-full
-    parts.push(`        <button type="button" class="qr-container" aria-label="Show the QR code full screen" title="Tap to enlarge">${qrSvg}</button>`);
+    parts.push(`        <button type="button" class="qr-container" aria-label="Show the QR code full screen" title="Tap to enlarge"><span data-qr-code="website">${qrCodes.website}</span><span data-qr-code="contact" hidden>${qrCodes.contact}</span></button>
+        <div class="qr-switch" role="group" aria-label="QR code type">
+          <button type="button" data-qr-select="website" aria-pressed="true">Website</button>
+          <button type="button" data-qr-select="contact" aria-pressed="false">Contact</button>
+        </div>`);
     if (opts.qrLabel)
       parts.push(`        <p class="qr-label">${escHtml(opts.qrLabel)}</p>`);
   }
@@ -361,9 +375,10 @@ function buildQrDialog() {
   if (!opts.qr) return "";
   return `  <dialog class="qr-full" aria-label="QR code for ${escHtml(config.name)}">
     <button type="button" class="qr-full-close" aria-label="Close">&times;</button>
-    <div class="qr-full-code">${qrSvg}</div>
+    <div class="qr-full-code"><span data-qr-code="website">${qrCodes.website}</span><span data-qr-code="contact" hidden>${qrCodes.contact}</span></div>
     <p class="qr-full-name">${escHtml(config.name)}</p>
-    <p class="qr-full-url">${escHtml(config.url.replace(/^https?:\/\//, ""))}</p>
+    <p class="qr-full-url" data-qr-code="website">${escHtml(config.url.replace(/^https?:\/\//, ""))}</p>
+    <p class="qr-full-url" data-qr-code="contact" hidden>Contact information</p>
   </dialog>`;
 }
 
