@@ -87,7 +87,7 @@ theme:
 #    paul      Paul trap with lasers and an ion crystal
 #    spectrum  Barium spectrum with a scanning trace
 backgrounds:
-  - waves
+  - spectrum
 
 # ── Options ───────────────────────────────────
 options:

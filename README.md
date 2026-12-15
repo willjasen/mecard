@@ -118,16 +118,16 @@ Muted text is derived from `text`, so changing that one value keeps the hierarch
 
 ```yaml
 backgrounds:
-  - paul
   - spectrum
+  - paul
   - waves
 ```
 
 | Name | |
 |---|---|
-| `waves` | The three diagonal bands from `theme`, with travelling boundaries. The default |
+| `waves` | The three diagonal bands from `theme`, with travelling boundaries |
 | `paul` | A Paul trap cross-section with a three-ion crystal swaying in its normal modes, lit by 493 nm and 650 nm beams |
-| `spectrum` | The barium emission spectrum as a spectrograph plate, with a scan that traces it along the bottom |
+| `spectrum` | The barium emission spectrum as a spectrograph plate, with a scan that traces it along the bottom. The default |
 
 The first entry is what visitors see first. With more than one, they can swipe the card sideways, tap the dots under it, or use the arrow keys to switch. Their last choice is remembered, and a link ending in `#spectrum` (or any other name) opens that background directly. Backgrounds that aren't showing are paused, and visitors who prefer reduced motion get each one as a still frame. The artwork is pinned to the bottom of the card and dims itself behind the text, wherever the text ends up, so it holds together however long or short the card is.
 
