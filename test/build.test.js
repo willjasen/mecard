@@ -143,6 +143,7 @@ test("QR codes contain the website and the current photo-free vCard", async () =
   assert.equal(html.split(websiteQr).length - 1, 2);
   assert.equal(html.split(contactQr).length - 1, 2);
   assert.match(html, /<p class="qr-full-url" data-qr-code="website">example\.org\/card<\/p>/);
+  assert.match(html, /<p class="qr-full-url" data-qr-code="contact" hidden>vCard<\/p>/);
   assert.match(html, /data-qr-select="website" aria-pressed="true"/);
   assert.match(html, /data-qr-select="contact" aria-pressed="false"/);
 

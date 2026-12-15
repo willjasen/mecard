@@ -377,7 +377,7 @@ function buildQrDialog() {
     <div class="qr-full-code"><span data-qr-code="website">${qrCodes.website}</span><span data-qr-code="contact" hidden>${qrCodes.contact}</span></div>
     <p class="qr-full-name">${escHtml(config.name)}</p>
     <p class="qr-full-url" data-qr-code="website">${escHtml(config.deployedUrl.replace(/^https?:\/\//, ""))}</p>
-    <p class="qr-full-url" data-qr-code="contact" hidden>Contact information</p>
+    <p class="qr-full-url" data-qr-code="contact" hidden>vCard</p>
   </dialog>`;
 }
 
