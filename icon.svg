@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" fill="#1e1e22"/>
+  <text x="256" y="256" text-anchor="middle" dominant-baseline="central"
+    font-family="-apple-system, BlinkMacSystemFont, Segoe UI, system-ui, sans-serif" font-size="220" font-weight="600" fill="#fbf9f6">BB</text>
+</svg>

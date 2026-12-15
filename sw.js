@@ -1,5 +1,5 @@
-const CACHE = 'mecard-a85a37631320';
-const ASSETS = ["index.html","manifest.webmanifest","icon.jpg"];
+const CACHE = 'mecard-a2600167b46f';
+const ASSETS = ["index.html","manifest.webmanifest","icon.svg"];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
