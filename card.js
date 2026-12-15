@@ -148,11 +148,19 @@ document.querySelectorAll('.now[data-until]').forEach((el) => {
   }, { once: true });
 })();
 
-// ── Full-screen QR ──
+// ── QR selection and full-screen view ──
 // The screen stays awake while someone lines up their camera
 (() => {
   const button = document.querySelector('.qr-container'), dialog = document.querySelector('.qr-full');
-  if (!button || !dialog?.showModal) return;
+  if (!button || !dialog) return;
+  const choices = document.querySelectorAll('[data-qr-select]');
+  const codes = document.querySelectorAll('[data-qr-code]');
+  choices.forEach((choice) => choice.addEventListener('click', () => {
+    const selected = choice.dataset.qrSelect;
+    choices.forEach((item) => item.setAttribute('aria-pressed', String(item === choice)));
+    codes.forEach((item) => { item.hidden = item.dataset.qrCode !== selected; });
+  }));
+  if (!dialog.showModal) return;
   const meta = document.querySelector('meta[name="theme-color"]'), color = meta.content;
   let lock = null;
   button.addEventListener('click', async () => {

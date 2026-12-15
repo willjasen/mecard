@@ -9,7 +9,9 @@ import { mkdtempSync, writeFileSync, readFileSync, existsSync, rmSync } from "fs
 import { createServer } from "http";
 import { tmpdir } from "os";
 import { join, resolve } from "path";
+import { runInNewContext } from "vm";
 import ICAL from "ical.js";
+import QRCode from "qrcode";
 import { loadConfig } from "../config.js";
 import { buildVCard, fold, withPhoto } from "../vcard.js";
 
@@ -123,6 +125,73 @@ test("the example's vCard parses, with every field intact", async () => {
     .map((p) => [labels[p.getParameter("group")], p.getFirstValue()]);
   assert.deepEqual(labelled[0], ["Digital card", "https://username.github.io/mecard"]);
   assert.ok(labelled.some(([label, url]) => label === "Google Scholar" && url.includes("scholar.google")));
+});
+
+test("QR codes contain the website and the current photo-free vCard", async () => {
+  const { code, stderr, html } = await build("config.example.yaml");
+  assert.equal(code, 0, stderr);
+  const options = {
+    type: "svg", margin: 0,
+    color: { dark: "#ffffffdd", light: "#00000000" },
+    errorCorrectionLevel: "M",
+  };
+  const config = loadConfig(join(ROOT, "config.example.yaml"));
+  const websiteQr = (await QRCode.toString(config.url, options)).trim();
+  const contactQr = (await QRCode.toString(buildVCard(config), options)).trim();
+  assert.doesNotMatch(buildVCard(config), /PHOTO/);
+  assert.equal(html.split(websiteQr).length - 1, 2);
+  assert.equal(html.split(contactQr).length - 1, 2);
+  assert.match(html, /data-qr-select="website" aria-pressed="true"/);
+  assert.match(html, /data-qr-select="contact" aria-pressed="false"/);
+
+  const changed = await build(`${BASIC}email: updated@example.org\n`);
+  const changedConfig = loadConfig(join(changed.dir, "config.yaml"));
+  const changedQr = (await QRCode.toString(buildVCard(changedConfig), options)).trim();
+  assert.ok(changed.html.includes(changedQr), "contact QR should use the rebuilt config");
+});
+
+test("QR selection updates the preview and full-screen view", () => {
+  const listeners = new Map();
+  const choice = (name) => ({
+    dataset: { qrSelect: name },
+    setAttribute(key, value) { this[key] = value; },
+    addEventListener(event, fn) { listeners.set(name, fn); },
+  });
+  const choices = [choice("website"), choice("contact")];
+  const codes = ["website", "contact", "website", "contact", "website", "contact"].map((name) => ({
+    dataset: { qrCode: name }, hidden: name === "contact",
+  }));
+  const button = { addEventListener() {} };
+  const dialog = { showModal() {}, addEventListener() {} };
+  const document = {
+    querySelector(selector) {
+      return { ".qr-container": button, ".qr-full": dialog, 'meta[name="theme-color"]': { content: "#000" } }[selector];
+    },
+    querySelectorAll(selector) {
+      return selector === "[data-qr-select]" ? choices : codes;
+    },
+  };
+  const source = readFileSync(join(ROOT, "card.js"), "utf-8");
+  const section = source.split("// ── QR selection and full-screen view ──")[1].split("// ── Share ──")[0];
+  runInNewContext(section, { document });
+  listeners.get("contact")();
+  assert.deepEqual(choices.map((item) => item["aria-pressed"]), ["false", "true"]);
+  assert.deepEqual(codes.map((item) => item.hidden), [true, false, true, false, true, false]);
+  listeners.get("website")();
+  assert.deepEqual(codes.map((item) => item.hidden), [false, true, false, true, false, true]);
+});
+
+test("an oversized vCard reports which QR code failed", async () => {
+  const { code, stderr } = await build(`${BASIC}tagline: "${"x".repeat(4000)}"\n`);
+  assert.notEqual(code, 0);
+  assert.match(stderr, /Could not generate the contact QR code/);
+});
+
+test("disabling QR skips both codes even when contact data is too large", async () => {
+  const { code, stderr, html } = await build(`${BASIC}tagline: "${"x".repeat(4000)}"\noptions:\n  qr: false\n`);
+  assert.equal(code, 0, stderr);
+  assert.doesNotMatch(html, /data-qr-select="website"/);
+  assert.doesNotMatch(html, /<dialog class="qr-full"/);
 });
 
 test("vCard text is escaped and folded on character boundaries", () => {
