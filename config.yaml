@@ -34,6 +34,9 @@ links:
   - label: GitHub
     url: https://github.com/willjasen
     icon: github
+  - label: LinkedIn
+    url: https://www.linkedin.com/in/willjasen/
+    icon: linkedin
 
 # ── Card URL ──────────────────────────────────
 #  Where the card is hosted. The QR code encodes
