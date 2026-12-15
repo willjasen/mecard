@@ -1,4 +1,4 @@
-const CACHE = 'mecard-a7d25e4ee2e6';
+const CACHE = 'mecard-1bb8a26d3392';
 const ASSETS = ["index.html","manifest.webmanifest","icon.jpg"];
 
 self.addEventListener('install', (e) => {
