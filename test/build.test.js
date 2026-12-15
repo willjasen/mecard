@@ -74,7 +74,7 @@ test("search metadata describes the person and points to the canonical card", as
 });
 
 test("sitemap uses the canonical URL and escapes XML characters", async () => {
-  const { out } = await build(`${BASIC}url: https://example.org/card?x=1&y=2\n`);
+  const { out } = await build(`name: Ada Lovelace\nurl: https://example.org/card?x=1&y=2\n`);
   assert.equal(
     readFileSync(join(out, "sitemap.xml"), "utf-8"),
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url>\n    <loc>https://example.org/card/?x=1&amp;y=2</loc>\n  </url>\n</urlset>\n`
