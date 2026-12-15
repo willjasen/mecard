@@ -19,7 +19,7 @@ website: https://nerdhirn.tech/
 # ── Profile photo ─────────────────────────────
 #  Local path or URL. Square, ~400×400px.
 #  Omit to fall back to initials.
-# photo: photo.jpg
+photo: linkedin-photo.jpg
 
 # ── Now ───────────────────────────────────────
 #  Shown under the title until the end of `until`.
