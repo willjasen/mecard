@@ -38,10 +38,10 @@ links:
     url: https://www.linkedin.com/in/willjasen/
     icon: linkedin
 
-# ── Card URL ──────────────────────────────────
-#  Where the card is hosted. The QR code encodes
-#  this, so it must match your hosting URL.
-url: https://me.nerdhirn.tech
+# ── Deployed URL ──────────────────────────────
+#  Public address where the card is deployed.
+#  Used for the QR code and generated links.
+deployedUrl: https://me.nerdhirn.tech
 
 # ── Theme ─────────────────────────────────────
 #  Three background bands, top-left to

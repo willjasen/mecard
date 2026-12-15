@@ -62,10 +62,10 @@ links:
     url: https://orcid.org/0000-0000-0000-0000
     icon: orcid
 
-# ── Card URL ──────────────────────────────────
-#  Where the card is hosted. The QR code encodes
-#  this, so it must match your Pages URL.
-url: https://username.github.io/mecard
+# ── Deployed URL ──────────────────────────────
+#  Public address where the card is deployed. Used
+#  for the QR code, sharing and generated metadata.
+deployedUrl: https://example.org/card
 
 # ── Theme ─────────────────────────────────────
 #  Three background bands, top-left to
