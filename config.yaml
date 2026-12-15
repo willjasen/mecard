@@ -51,10 +51,10 @@ theme:
 
 # ── Backgrounds ───────────────────────────────
 #  First is the default; swipe the card or tap
-#  the dots to switch. waves | paul | spectrum
+#  the dots to switch. spectrum | paul | waves
 backgrounds:
-  - paul
   - spectrum
+  - paul
   - waves
 
 # ── Options ───────────────────────────────────
