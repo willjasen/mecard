@@ -7,6 +7,8 @@ export default defineConfig({
     baseURL: "http://127.0.0.1:4173",
     ...devices["Desktop Chrome"],
     serviceWorkers: "block",
+    reducedMotion: "reduce",
+    screenshot: "only-on-failure",
     trace: "retain-on-failure",
   },
   webServer: {

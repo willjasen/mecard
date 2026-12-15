@@ -25,6 +25,26 @@ jobs:
       - run: npm test
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
+      - name: Upload Playwright screenshots
+        id: upload-playwright-screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-screenshots-${{ github.run_attempt }}
+          path: test-results/**/*.png
+          if-no-files-found: ignore
+      - name: Summarize Playwright screenshots
+        if: always()
+        env:
+          ARTIFACT_ID: ${{ steps.upload-playwright-screenshots.outputs.artifact-id }}
+        run: |
+          echo "## Playwright screenshots" >> "$GITHUB_STEP_SUMMARY"
+          if [ -n "$ARTIFACT_ID" ]; then
+            echo "A screenshot artifact is attached to [this Actions run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)." >> "$GITHUB_STEP_SUMMARY"
+            echo "[Download screenshots](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts/$ARTIFACT_ID)" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "No failure screenshots were generated." >> "$GITHUB_STEP_SUMMARY"
+          fi
 
   deploy:
     needs: test
