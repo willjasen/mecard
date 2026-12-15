@@ -19,6 +19,7 @@ Edit `config.yaml`, add a square `photo.jpg` (~400×400px), then:
 npm run dev     # serve at localhost:3000, rebuilding and reloading on every save
 npm run build   # write dist/ once
 npm test        # build sample configs and check the output
+npm run test:e2e # run browser tests (install Chromium once with npx playwright install chromium)
 ```
 
 Both `dev` and `build` take `--config <file>` and `--out <dir>`, so one checkout can produce several cards (`npm run build -- --config talk.yaml --out dist-talk`). Paths inside a config, such as `photo`, are relative to that config file.
