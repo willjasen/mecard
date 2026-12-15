@@ -7,22 +7,19 @@
 # ─────────────────────────────────────────────
 
 # ── Identity ──────────────────────────────────
-name: Matt Grau
-title: Assistant Professor
-tagline: Experimental AMO Physics
-organization: Old Dominion University
-department: Department of Physics
+name: Brandon Buchanan
+title: technomancer
+organization: nerdhirn
 
 # ── Contact ───────────────────────────────────
 #  Shown as readable text. Leave blank to omit.
-email: mgrau@odu.edu
-phone: "(757) 683-5827"
-website: https://graulab.org
+email: brandon@nerdhirn.tech
+website: https://nerdhirn.tech/
 
 # ── Profile photo ─────────────────────────────
 #  Local path or URL. Square, ~400×400px.
 #  Omit to fall back to initials.
-photo: photo.jpg
+# photo: photo.jpg
 
 # ── Now ───────────────────────────────────────
 #  Shown under the title until the end of `until`.
@@ -33,22 +30,7 @@ photo: photo.jpg
 
 # ── Links ─────────────────────────────────────
 #  Icon buttons. See README for all icon names.
-links:
-  - label: Google Scholar
-    url: https://scholar.google.com/citations?user=lnh9kdIAAAAJ
-    icon: scholar
-
-  - label: CV
-    url: https://mgrau.github.io/cv/cv.pdf
-    icon: file
-
-  - label: GitHub
-    url: https://github.com/mgrau
-    icon: github
-
-  - label: ORCID
-    url: https://orcid.org/0000-0002-2684-6923
-    icon: orcid
+links: []
 
 # ── Card URL ──────────────────────────────────
 #  Where the card is hosted. The QR code encodes
